@@ -1,0 +1,56 @@
+{
+  ".agents/rules/graphify.md": {
+    "mtime": 1796176463.9857216,
+    "seen": 1796177076.2333708,
+    "ast_hash": "f1e53ecc9194573d3c28fc116c743a2e",
+    "semantic_hash": "f1e53ecc9194573d3c28fc116c743a2e"
+  },
+  ".agents/workflows/graphify.md": {
+    "mtime": 1796176463.9860966,
+    "seen": 1796177076.233372,
+    "ast_hash": "6d73634a678cf1e1c71930adf80bd1f0",
+    "semantic_hash": "6d73634a678cf1e1c71930adf80bd1f0"
+  },
+  "README.md": {
+    "mtime": 1796175979.2912138,
+    "seen": 1796177076.233373,
+    "ast_hash": "9ada843e2bd00b9ad2a126f1b2845558",
+    "semantic_hash": "9ada843e2bd00b9ad2a126f1b2845558"
+  },
+  "entregas/README.md": {
+    "mtime": 1796175925.2596002,
+    "seen": 1796177076.233373,
+    "ast_hash": "618d6c9842efb7dd8cffa7ea5cddfa36",
+    "semantic_hash": "618d6c9842efb7dd8cffa7ea5cddfa36"
+  },
+  "entregas/entrega-01-fundamentos-y-riesgos/README.md": {
+    "mtime": 1796175926.124135,
+    "seen": 1796177076.2333739,
+    "ast_hash": "536beb578352329658a473d17c95fa40",
+    "semantic_hash": "536beb578352329658a473d17c95fa40"
+  },
+  "entregas/entrega-02-seguridad-web/README.md": {
+    "mtime": 1796175926.9291158,
+    "seen": 1796177076.2333739,
+    "ast_hash": "9a87e22c38029a75fe0baf07d3b7e7fe",
+    "semantic_hash": "9a87e22c38029a75fe0baf07d3b7e7fe"
+  },
+  "entregas/entrega-03-seguridad-bases-datos/README.md": {
+    "mtime": 1796175927.8524363,
+    "seen": 1796177076.2333739,
+    "ast_hash": "86d4d1214ed14dabeb250cb7dc0b5efa",
+    "semantic_hash": "86d4d1214ed14dabeb250cb7dc0b5efa"
+  },
+  "entregas/entrega-04-redes-y-propuesta-final/README.md": {
+    "mtime": 1796175928.685965,
+    "seen": 1796177076.233375,
+    "ast_hash": "db2272c19a6d8a82afec571847b1d57a",
+    "semantic_hash": "db2272c19a6d8a82afec571847b1d57a"
+  },
+  "guia/Guia_Practicas_01_Seguridad_Informatica.pdf": {
+    "mtime": 1796175549.2846413,
+    "seen": 1796177076.233375,
+    "ast_hash": "081ae94609386aaec2832a2e6e002f77",
+    "semantic_hash": "081ae94609386aaec2832a2e6e002f77"
+  }
+}

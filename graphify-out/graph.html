@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>graphify - graphify-out/graph.html</title>
+<script src="https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"
+        integrity="sha384-Ux6phic9PEHJ38YtrijhkzyJ8yQlH8i/+buBR8s3mAZOJrP1gwyvAcIYl3GWtpX1"
+        crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f0f1a; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; display: flex; height: 100vh; overflow: hidden; }
+  #graph { flex: 1; }
+  #sidebar { width: 280px; background: #1a1a2e; border-left: 1px solid #2a2a4e; display: flex; flex-direction: column; overflow: hidden; }
+  #search-wrap { padding: 12px; border-bottom: 1px solid #2a2a4e; }
+  #search { width: 100%; background: #0f0f1a; border: 1px solid #3a3a5e; color: #e0e0e0; padding: 7px 10px; border-radius: 6px; font-size: 13px; outline: none; }
+  #search:focus { border-color: #4E79A7; }
+  #search-results { max-height: 140px; overflow-y: auto; padding: 4px 12px; border-bottom: 1px solid #2a2a4e; display: none; }
+  .search-item { padding: 4px 6px; cursor: pointer; border-radius: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search-item:hover { background: #2a2a4e; }
+  #info-panel { padding: 14px; border-bottom: 1px solid #2a2a4e; min-height: 140px; }
+  #info-panel h3 { font-size: 13px; color: #aaa; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  #info-content { font-size: 13px; color: #ccc; line-height: 1.6; }
+  #info-content .field { margin-bottom: 5px; }
+  #info-content .field b { color: #e0e0e0; }
+  #info-content .empty { color: #555; font-style: italic; }
+  .neighbor-link { display: block; padding: 2px 6px; margin: 2px 0; border-radius: 3px; cursor: pointer; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid #333; }
+  .neighbor-link:hover { background: #2a2a4e; }
+  #neighbors-list { max-height: 160px; overflow-y: auto; margin-top: 4px; }
+  #legend-wrap { flex: 1; overflow-y: auto; padding: 12px; }
+  #legend-wrap h3 { font-size: 13px; color: #aaa; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .legend-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; border-radius: 4px; font-size: 12px; }
+  .legend-item:hover { background: #2a2a4e; padding-left: 4px; }
+  .legend-item.dimmed { opacity: 0.35; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend-count { color: #666; font-size: 11px; }
+  #stats { padding: 10px 14px; border-top: 1px solid #2a2a4e; font-size: 11px; color: #555; }
+  #legend-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 4px 0; }
+  #legend-controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: #aaa; user-select: none; }
+  #legend-controls label:hover { color: #e0e0e0; }
+  .legend-cb, #select-all-cb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; border: 1.5px solid #3a3a5e; border-radius: 3px; background: #0f0f1a; cursor: pointer; position: relative; flex-shrink: 0; }
+  .legend-cb:checked, #select-all-cb:checked { background: #4E79A7; border-color: #4E79A7; }
+  .legend-cb:checked::after, #select-all-cb:checked::after { content: ''; position: absolute; left: 3.5px; top: 1px; width: 4px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  #select-all-cb:indeterminate { background: #4E79A7; border-color: #4E79A7; }
+  #select-all-cb:indeterminate::after { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 2px; background: #fff; border: none; transform: none; }
+</style>
+</head>
+<body>
+<div id="graph"></div>
+<div id="sidebar">
+  <div id="search-wrap">
+    <input id="search" type="text" placeholder="Search nodes..." autocomplete="off">
+    <div id="search-results"></div>
+  </div>
+  <div id="info-panel">
+    <h3>Node Info</h3>
+    <div id="info-content"><span class="empty">Click a node to inspect it</span></div>
+  </div>
+  <div id="legend-wrap">
+    <h3>Communities</h3>
+    <div id="legend-controls">
+      <label><input type="checkbox" id="select-all-cb" checked onchange="toggleAllCommunities(!this.checked)">Select All</label>
+    </div>
+    <div id="legend"></div>
+  </div>
+  <div id="stats">52 nodes &middot; 81 edges &middot; 7 communities</div>
+</div>
+<script>
+const RAW_NODES = [{"id": "entregas_entrega_02_seguridad_web_readme_arquitectura_superficie_web", "label": "Arquitectura Web Propuesta y Superficie de Ataque", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Arquitectura Web Propuesta y Superficie de Ataque", "community": 0, "community_name": "Seguridad Web y Bases de Datos", "source_file": "entregas/entrega-02-seguridad-web/README.md", "file_type": "concept", "degree": 1}, {"id": "guia_guia_practicas_01_seguridad_informatica_owasp", "label": "Buenas Pr\u00e1cticas y Vulnerabilidades Cr\u00edticas OWASP", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Buenas Pr\u00e1cticas y Vulnerabilidades Cr\u00edticas OWASP", "community": 0, "community_name": "Seguridad Web y Bases de Datos", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 2}, {"id": "guia_guia_practicas_01_seguridad_informatica_seccion_5_seguridad_bd", "label": "Secci\u00f3n 5: Seguridad en Bases de Datos", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 21.5, "font": {"size": 12, "color": "#ffffff"}, "title": "Secci\u00f3n 5: Seguridad en Bases de Datos", "community": 0, "community_name": "Seguridad Web y Bases de Datos", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 5}, {"id": "readme_sgbd_relacional", "label": "Motores SGBD (MySQL, PostgreSQL, MariaDB, SQLite)", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Motores SGBD (MySQL, PostgreSQL, MariaDB, SQLite)", "community": 0, "community_name": "Seguridad Web y Bases de Datos", "source_file": "README.md", "file_type": "concept", "degree": 1}, {"id": "entregas_entrega_02_seguridad_web_readme_entrega_02", "label": "Entrega 02: Seguridad para Sistemas Web", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 26.2, "font": {"size": 12, "color": "#ffffff"}, "title": "Entrega 02: Seguridad para Sistemas Web", "community": 0, "community_name": "Seguridad Web y Bases de Datos", "source_file": "entregas/entrega-02-seguridad-web/README.md", "file_type": "document", "degree": 7}, {"id": "entregas_entrega_03_seguridad_bases_datos_readme_entrega_03", "label": "Entrega 03: Seguridad en Bases de Datos", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 26.2, "font": {"size": 12, "color": "#ffffff"}, "title": "Entrega 03: Seguridad en Bases de Datos", "community": 0, "community_name": "Seguridad Web y Bases de Datos", "source_file": "entregas/entrega-03-seguridad-bases-datos/README.md", "file_type": "document", "degree": 7}, {"id": "entregas_entrega_02_seguridad_web_readme_controles_desarrollo_seguro", "label": "Controles de Desarrollo Seguro Web (OWASP)", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 16.9, "font": {"size": 12, "color": "#ffffff"}, "title": "Controles de Desarrollo Seguro Web (OWASP)", "community": 0, "community_name": "Seguridad Web y Bases de Datos", "source_file": "entregas/entrega-02-seguridad-web/README.md", "file_type": "rationale", "degree": 3}, {"id": "entregas_entrega_03_seguridad_bases_datos_readme_hardening_respaldos_bd", "label": "Hardening, Cifrado, Auditor\u00eda y Respaldos en SGBD", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Hardening, Cifrado, Auditor\u00eda y Respaldos en SGBD", "community": 0, "community_name": "Seguridad Web y Bases de Datos", "source_file": "entregas/entrega-03-seguridad-bases-datos/README.md", "file_type": "rationale", "degree": 1}, {"id": "guia_guia_practicas_01_seguridad_informatica_minimo_privilegio", "label": "Principio de M\u00ednimo Privilegio y Control de Acceso Basado en Roles (RBAC)", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Principio de M\u00ednimo Privilegio y Control de Acceso Basado en Roles (RBAC)", "community": 0, "community_name": "Seguridad Web y Bases de Datos", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "rationale", "degree": 1}, {"id": "guia_guia_practicas_01_seguridad_informatica_prevencion_sqli", "label": "Prevenci\u00f3n de Inyecci\u00f3n SQL (SQLi)", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 16.9, "font": {"size": 12, "color": "#ffffff"}, "title": "Prevenci\u00f3n de Inyecci\u00f3n SQL (SQLi)", "community": 0, "community_name": "Seguridad Web y Bases de Datos", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "rationale", "degree": 3}, {"id": "entregas_entrega_04_redes_y_propuesta_final_readme_informe_video_final", "label": "Informe Final Oficial UEA y Video de Sustentaci\u00f3n (10-15 min)", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Informe Final Oficial UEA y Video de Sustentaci\u00f3n (10-15 min)", "community": 1, "community_name": "Redes LAN/Wi-Fi y Monitoreo", "source_file": "entregas/entrega-04-redes-y-propuesta-final/README.md", "file_type": "concept", "degree": 1}, {"id": "entregas_entrega_04_redes_y_propuesta_final_readme_plan_respuesta_incidentes", "label": "Plan B\u00e1sico de Respuesta ante Incidentes y Respaldo", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Plan B\u00e1sico de Respuesta ante Incidentes y Respaldo", "community": 1, "community_name": "Redes LAN/Wi-Fi y Monitoreo", "source_file": "entregas/entrega-04-redes-y-propuesta-final/README.md", "file_type": "concept", "degree": 1}, {"id": "guia_guia_practicas_01_seguridad_informatica_seccion_6_redes_lan_wifi", "label": "Secci\u00f3n 6: Seguridad en Redes LAN e Inal\u00e1mbricas", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 21.5, "font": {"size": 12, "color": "#ffffff"}, "title": "Secci\u00f3n 6: Seguridad en Redes LAN e Inal\u00e1mbricas", "community": 1, "community_name": "Redes LAN/Wi-Fi y Monitoreo", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 5}, {"id": "guia_guia_practicas_01_seguridad_informatica_seccion_7_analisis_trafico", "label": "Secci\u00f3n 7: An\u00e1lisis de Tr\u00e1fico, Monitoreo y Evidencias T\u00e9cnicas", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 19.2, "font": {"size": 12, "color": "#ffffff"}, "title": "Secci\u00f3n 7: An\u00e1lisis de Tr\u00e1fico, Monitoreo y Evidencias T\u00e9cnicas", "community": 1, "community_name": "Redes LAN/Wi-Fi y Monitoreo", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 4}, {"id": "readme_cisco_packet_tracer", "label": "Cisco Packet Tracer", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Cisco Packet Tracer", "community": 1, "community_name": "Redes LAN/Wi-Fi y Monitoreo", "source_file": "README.md", "file_type": "concept", "degree": 2}, {"id": "readme_gns3", "label": "GNS3 y EVE-NG", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "GNS3 y EVE-NG", "community": 1, "community_name": "Redes LAN/Wi-Fi y Monitoreo", "source_file": "README.md", "file_type": "concept", "degree": 2}, {"id": "readme_wazuh", "label": "Wazuh SIEM", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Wazuh SIEM", "community": 1, "community_name": "Redes LAN/Wi-Fi y Monitoreo", "source_file": "README.md", "file_type": "concept", "degree": 1}, {"id": "readme_wireshark", "label": "Wireshark", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Wireshark", "community": 1, "community_name": "Redes LAN/Wi-Fi y Monitoreo", "source_file": "README.md", "file_type": "concept", "degree": 1}, {"id": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "label": "Entrega 04: Redes LAN/Wi-Fi, An\u00e1lisis de Tr\u00e1fico, Propuesta Integral y Cierre Final", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 33.1, "font": {"size": 12, "color": "#ffffff"}, "title": "Entrega 04: Redes LAN/Wi-Fi, An\u00e1lisis de Tr\u00e1fico, Propuesta Integral y Cierre Final", "community": 1, "community_name": "Redes LAN/Wi-Fi y Monitoreo", "source_file": "entregas/entrega-04-redes-y-propuesta-final/README.md", "file_type": "document", "degree": 10}, {"id": "guia_guia_practicas_01_seguridad_informatica_segmentacion_vlan_wpa3", "label": "Segmentaci\u00f3n VLAN, ACLs y Seguridad Inal\u00e1mbrica WPA2/WPA3", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Segmentaci\u00f3n VLAN, ACLs y Seguridad Inal\u00e1mbrica WPA2/WPA3", "community": 1, "community_name": "Redes LAN/Wi-Fi y Monitoreo", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "rationale", "degree": 1}, {"id": "entregas_entrega_01_fundamentos_y_riesgos_readme_diagrama_inicial", "label": "Diagrama General Inicial del Entorno Tecnol\u00f3gico (1.5)", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Diagrama General Inicial del Entorno Tecnol\u00f3gico (1.5)", "community": 2, "community_name": "Entorno Organizacional y Riesgos", "source_file": "entregas/entrega-01-fundamentos-y-riesgos/README.md", "file_type": "concept", "degree": 2}, {"id": "entregas_entrega_01_fundamentos_y_riesgos_readme_matriz_riesgos", "label": "Matriz B\u00e1sica de Riesgos y Priorizaci\u00f3n", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Matriz B\u00e1sica de Riesgos y Priorizaci\u00f3n", "community": 2, "community_name": "Entorno Organizacional y Riesgos", "source_file": "entregas/entrega-01-fundamentos-y-riesgos/README.md", "file_type": "concept", "degree": 1}, {"id": "entregas_entrega_04_redes_y_propuesta_final_readme_diagrama_final_seguro", "label": "Diagrama Final de Arquitectura Segura (8.3)", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Diagrama Final de Arquitectura Segura (8.3)", "community": 2, "community_name": "Entorno Organizacional y Riesgos", "source_file": "entregas/entrega-04-redes-y-propuesta-final/README.md", "file_type": "concept", "degree": 2}, {"id": "guia_guia_practicas_01_seguridad_informatica_seccion_1_entorno_activos", "label": "Secci\u00f3n 1: Caracterizaci\u00f3n del Entorno Organizacional y Activos", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 21.5, "font": {"size": 12, "color": "#ffffff"}, "title": "Secci\u00f3n 1: Caracterizaci\u00f3n del Entorno Organizacional y Activos", "community": 2, "community_name": "Entorno Organizacional y Riesgos", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 5}, {"id": "guia_guia_practicas_01_seguridad_informatica_seccion_3_gestion_riesgos", "label": "Secci\u00f3n 3: Gesti\u00f3n del Riesgo, Amenazas y Vulnerabilidades", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Secci\u00f3n 3: Gesti\u00f3n del Riesgo, Amenazas y Vulnerabilidades", "community": 2, "community_name": "Entorno Organizacional y Riesgos", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 2}, {"id": "readme_drawio", "label": "Draw.io (diagrams.net)", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Draw.io (diagrams.net)", "community": 2, "community_name": "Entorno Organizacional y Riesgos", "source_file": "README.md", "file_type": "concept", "degree": 1}, {"id": "entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "label": "Entrega 01: Fundamentos, Entorno Organizacional y Gesti\u00f3n de Riesgos", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 30.8, "font": {"size": 12, "color": "#ffffff"}, "title": "Entrega 01: Fundamentos, Entorno Organizacional y Gesti\u00f3n de Riesgos", "community": 2, "community_name": "Entorno Organizacional y Riesgos", "source_file": "entregas/entrega-01-fundamentos-y-riesgos/README.md", "file_type": "document", "degree": 9}, {"id": "readme_organizacion_caso_estudio", "label": "Selecci\u00f3n de Organizaci\u00f3n Caso de Estudio", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Selecci\u00f3n de Organizaci\u00f3n Caso de Estudio", "community": 2, "community_name": "Entorno Organizacional y Riesgos", "source_file": "README.md", "file_type": "rationale", "degree": 2}, {"id": "agents_rules_graphify_cli", "label": "Graphify CLI and MCP Query Tools", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Graphify CLI and MCP Query Tools", "community": 3, "community_name": "Gu\u00eda UEA y Memoria Graphify", "source_file": ".agents/rules/graphify.md", "file_type": "concept", "degree": 2}, {"id": "guia_guia_practicas_01_seguridad_informatica_uea", "label": "Universidad Estatal Amaz\u00f3nica (UEA)", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Universidad Estatal Amaz\u00f3nica (UEA)", "community": 3, "community_name": "Gu\u00eda UEA y Memoria Graphify", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 2}, {"id": "agents_workflows_graphify_pipeline", "label": "Graphify Workflow Pipeline", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Graphify Workflow Pipeline", "community": 3, "community_name": "Gu\u00eda UEA y Memoria Graphify", "source_file": ".agents/workflows/graphify.md", "file_type": "document", "degree": 1}, {"id": "guia_guia_practicas_01_seguridad_informatica_doc", "label": "Gu\u00eda de Pr\u00e1cticas #01: Seguridad Inform\u00e1tica (UEA-L-UFPTI-015)", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 40.0, "font": {"size": 12, "color": "#ffffff"}, "title": "Gu\u00eda de Pr\u00e1cticas #01: Seguridad Inform\u00e1tica (UEA-L-UFPTI-015)", "community": 3, "community_name": "Gu\u00eda UEA y Memoria Graphify", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "document", "degree": 13}, {"id": "readme_hoja_de_ruta_proyecto", "label": "Hoja de Ruta General \u2014 Seguridad Inform\u00e1tica Gu\u00eda #01", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 28.5, "font": {"size": 12, "color": "#ffffff"}, "title": "Hoja de Ruta General \u2014 Seguridad Inform\u00e1tica Gu\u00eda #01", "community": 3, "community_name": "Gu\u00eda UEA y Memoria Graphify", "source_file": "README.md", "file_type": "document", "degree": 8}, {"id": "agents_rules_graphify_rule", "label": "Graphify Knowledge Graph Rule", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Graphify Knowledge Graph Rule", "community": 3, "community_name": "Gu\u00eda UEA y Memoria Graphify", "source_file": ".agents/rules/graphify.md", "file_type": "rationale", "degree": 2}, {"id": "guia_guia_practicas_01_seguridad_informatica_restriccion_etica", "label": "Restricci\u00f3n \u00c9tica y Legal de Entornos Controlados", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Restricci\u00f3n \u00c9tica y Legal de Entornos Controlados", "community": 3, "community_name": "Gu\u00eda UEA y Memoria Graphify", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "rationale", "degree": 1}, {"id": "entregas_readme_insumo_documento", "label": "Componente Estandarizado: Documento de Avance (documento/)", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Componente Estandarizado: Documento de Avance (documento/)", "community": 4, "community_name": "Metodolog\u00eda y Entregables UEA", "source_file": "entregas/README.md", "file_type": "concept", "degree": 2}, {"id": "entregas_readme_insumo_evidencias", "label": "Componente Estandarizado: Evidencias T\u00e9cnicas (evidencias/)", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Componente Estandarizado: Evidencias T\u00e9cnicas (evidencias/)", "community": 4, "community_name": "Metodolog\u00eda y Entregables UEA", "source_file": "entregas/README.md", "file_type": "concept", "degree": 1}, {"id": "entregas_readme_insumo_guion_video", "label": "Componente Estandarizado: Guion de Video (guion-video/)", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Componente Estandarizado: Guion de Video (guion-video/)", "community": 4, "community_name": "Metodolog\u00eda y Entregables UEA", "source_file": "entregas/README.md", "file_type": "concept", "degree": 1}, {"id": "entregas_readme_insumo_presentacion", "label": "Componente Estandarizado: Diapositivas de Apoyo (presentacion/)", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 12.3, "font": {"size": 0, "color": "#ffffff"}, "title": "Componente Estandarizado: Diapositivas de Apoyo (presentacion/)", "community": 4, "community_name": "Metodolog\u00eda y Entregables UEA", "source_file": "entregas/README.md", "file_type": "concept", "degree": 1}, {"id": "guia_guia_practicas_01_seguridad_informatica_seccion_9_presentacion_final", "label": "Secci\u00f3n 9: Presentaci\u00f3n Final del Proyecto (Semana 16)", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 16.9, "font": {"size": 12, "color": "#ffffff"}, "title": "Secci\u00f3n 9: Presentaci\u00f3n Final del Proyecto (Semana 16)", "community": 4, "community_name": "Metodolog\u00eda y Entregables UEA", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 3}, {"id": "entregas_readme_plan_incremental", "label": "Metodolog\u00eda de 4 Entregas Parciales e Incrementales", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 33.1, "font": {"size": 12, "color": "#ffffff"}, "title": "Metodolog\u00eda de 4 Entregas Parciales e Incrementales", "community": 4, "community_name": "Metodolog\u00eda y Entregables UEA", "source_file": "entregas/README.md", "file_type": "rationale", "degree": 10}, {"id": "guia_guia_practicas_01_seguridad_informatica_formato_informe_uea", "label": "Formato Oficial de Informe UEA y Norma APA 7ma Edici\u00f3n", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Formato Oficial de Informe UEA y Norma APA 7ma Edici\u00f3n", "community": 4, "community_name": "Metodolog\u00eda y Entregables UEA", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "rationale", "degree": 2}, {"id": "guia_guia_practicas_01_seguridad_informatica_iso_27001_27002", "label": "Est\u00e1ndares ISO/IEC 27001 e ISO/IEC 27002", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Est\u00e1ndares ISO/IEC 27001 e ISO/IEC 27002", "community": 5, "community_name": "Est\u00e1ndares ISO/NIST y Propuesta Integral", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 2}, {"id": "guia_guia_practicas_01_seguridad_informatica_marco_nist", "label": "Marco de Ciberseguridad NIST", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Marco de Ciberseguridad NIST", "community": 5, "community_name": "Est\u00e1ndares ISO/NIST y Propuesta Integral", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 2}, {"id": "guia_guia_practicas_01_seguridad_informatica_seccion_2_fundamentos_estandares", "label": "Secci\u00f3n 2: Fundamentos, Modelos y Est\u00e1ndares de Seguridad", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 21.5, "font": {"size": 12, "color": "#ffffff"}, "title": "Secci\u00f3n 2: Fundamentos, Modelos y Est\u00e1ndares de Seguridad", "community": 5, "community_name": "Est\u00e1ndares ISO/NIST y Propuesta Integral", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 5}, {"id": "guia_guia_practicas_01_seguridad_informatica_seccion_8_propuesta_integral", "label": "Secci\u00f3n 8: Propuesta Integral de Seguridad Inform\u00e1tica", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 16.9, "font": {"size": 12, "color": "#ffffff"}, "title": "Secci\u00f3n 8: Propuesta Integral de Seguridad Inform\u00e1tica", "community": 5, "community_name": "Est\u00e1ndares ISO/NIST y Propuesta Integral", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 3}, {"id": "guia_guia_practicas_01_seguridad_informatica_triada_cid", "label": "Tr\u00edada CID y Principios de Seguridad (Autenticaci\u00f3n, Trazabilidad, Continuidad)", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 16.9, "font": {"size": 12, "color": "#ffffff"}, "title": "Tr\u00edada CID y Principios de Seguridad (Autenticaci\u00f3n, Trazabilidad, Continuidad)", "community": 5, "community_name": "Est\u00e1ndares ISO/NIST y Propuesta Integral", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "rationale", "degree": 3}, {"id": "guia_guia_practicas_01_seguridad_informatica_seccion_4_seguridad_web", "label": "Secci\u00f3n 4: Seguridad para Sistemas Web", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 26.2, "font": {"size": 12, "color": "#ffffff"}, "title": "Secci\u00f3n 4: Seguridad para Sistemas Web", "community": 6, "community_name": "Laboratorios y Auditor\u00eda Web OWASP", "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf", "file_type": "concept", "degree": 7}, {"id": "readme_burp_suite_community", "label": "Burp Suite Community", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "Burp Suite Community", "community": 6, "community_name": "Laboratorios y Auditor\u00eda Web OWASP", "source_file": "README.md", "file_type": "concept", "degree": 2}, {"id": "readme_dvwa", "label": "DVWA (Damn Vulnerable Web Application)", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "DVWA (Damn Vulnerable Web Application)", "community": 6, "community_name": "Laboratorios y Auditor\u00eda Web OWASP", "source_file": "README.md", "file_type": "concept", "degree": 2}, {"id": "readme_owasp_juice_shop", "label": "OWASP Juice Shop", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "OWASP Juice Shop", "community": 6, "community_name": "Laboratorios y Auditor\u00eda Web OWASP", "source_file": "README.md", "file_type": "concept", "degree": 2}, {"id": "readme_owasp_zap", "label": "OWASP ZAP", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 14.6, "font": {"size": 12, "color": "#ffffff"}, "title": "OWASP ZAP", "community": 6, "community_name": "Laboratorios y Auditor\u00eda Web OWASP", "source_file": "README.md", "file_type": "concept", "degree": 2}];
+const RAW_EDGES = [{"from": "entregas_entrega_02_seguridad_web_readme_arquitectura_superficie_web", "to": "entregas_entrega_02_seguridad_web_readme_entrega_02", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_owasp", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_4_seguridad_web", "label": "cites", "title": "cites [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_owasp", "to": "entregas_entrega_02_seguridad_web_readme_controles_desarrollo_seguro", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_5_seguridad_bd", "to": "entregas_entrega_03_seguridad_bases_datos_readme_entrega_03", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_5_seguridad_bd", "to": "readme_sgbd_relacional", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_5_seguridad_bd", "to": "guia_guia_practicas_01_seguridad_informatica_minimo_privilegio", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_5_seguridad_bd", "to": "guia_guia_practicas_01_seguridad_informatica_prevencion_sqli", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_5_seguridad_bd", "to": "guia_guia_practicas_01_seguridad_informatica_doc", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_02_seguridad_web_readme_entrega_02", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_4_seguridad_web", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_02_seguridad_web_readme_entrega_02", "to": "entregas_entrega_02_seguridad_web_readme_controles_desarrollo_seguro", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_02_seguridad_web_readme_entrega_02", "to": "entregas_readme_plan_incremental", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_02_seguridad_web_readme_entrega_02", "to": "readme_hoja_de_ruta_proyecto", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_02_seguridad_web_readme_entrega_02", "to": "entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "label": "shares_data_with", "title": "shares_data_with [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_02_seguridad_web_readme_entrega_02", "to": "entregas_entrega_03_seguridad_bases_datos_readme_entrega_03", "label": "shares_data_with", "title": "shares_data_with [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_03_seguridad_bases_datos_readme_entrega_03", "to": "guia_guia_practicas_01_seguridad_informatica_prevencion_sqli", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_03_seguridad_bases_datos_readme_entrega_03", "to": "entregas_entrega_03_seguridad_bases_datos_readme_hardening_respaldos_bd", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_03_seguridad_bases_datos_readme_entrega_03", "to": "entregas_readme_plan_incremental", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_03_seguridad_bases_datos_readme_entrega_03", "to": "readme_hoja_de_ruta_proyecto", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_03_seguridad_bases_datos_readme_entrega_03", "to": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "label": "shares_data_with", "title": "shares_data_with [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_02_seguridad_web_readme_controles_desarrollo_seguro", "to": "guia_guia_practicas_01_seguridad_informatica_prevencion_sqli", "label": "conceptually_related_to", "title": "conceptually_related_to [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}, {"from": "entregas_entrega_04_redes_y_propuesta_final_readme_informe_video_final", "to": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_04_redes_y_propuesta_final_readme_plan_respuesta_incidentes", "to": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_6_redes_lan_wifi", "to": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_6_redes_lan_wifi", "to": "readme_cisco_packet_tracer", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_6_redes_lan_wifi", "to": "readme_gns3", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_6_redes_lan_wifi", "to": "guia_guia_practicas_01_seguridad_informatica_segmentacion_vlan_wpa3", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_6_redes_lan_wifi", "to": "guia_guia_practicas_01_seguridad_informatica_doc", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_7_analisis_trafico", "to": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_7_analisis_trafico", "to": "readme_wazuh", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_7_analisis_trafico", "to": "readme_wireshark", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_7_analisis_trafico", "to": "guia_guia_practicas_01_seguridad_informatica_doc", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "readme_cisco_packet_tracer", "to": "readme_gns3", "label": "semantically_similar_to", "title": "semantically_similar_to [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}, {"from": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_8_propuesta_integral", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_9_presentacion_final", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "to": "entregas_entrega_04_redes_y_propuesta_final_readme_diagrama_final_seguro", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "to": "entregas_readme_plan_incremental", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04", "to": "readme_hoja_de_ruta_proyecto", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_01_fundamentos_y_riesgos_readme_diagrama_inicial", "to": "entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_01_fundamentos_y_riesgos_readme_diagrama_inicial", "to": "entregas_entrega_04_redes_y_propuesta_final_readme_diagrama_final_seguro", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_01_fundamentos_y_riesgos_readme_matriz_riesgos", "to": "entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_1_entorno_activos", "to": "entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_1_entorno_activos", "to": "readme_drawio", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_1_entorno_activos", "to": "guia_guia_practicas_01_seguridad_informatica_triada_cid", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_1_entorno_activos", "to": "readme_organizacion_caso_estudio", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_1_entorno_activos", "to": "guia_guia_practicas_01_seguridad_informatica_doc", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_3_gestion_riesgos", "to": "entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_3_gestion_riesgos", "to": "guia_guia_practicas_01_seguridad_informatica_doc", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_2_fundamentos_estandares", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "to": "readme_organizacion_caso_estudio", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "to": "entregas_readme_plan_incremental", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "to": "readme_hoja_de_ruta_proyecto", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "agents_rules_graphify_cli", "to": "agents_rules_graphify_rule", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "agents_rules_graphify_cli", "to": "agents_workflows_graphify_pipeline", "label": "calls", "title": "calls [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_uea", "to": "guia_guia_practicas_01_seguridad_informatica_doc", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_uea", "to": "readme_hoja_de_ruta_proyecto", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_doc", "to": "entregas_readme_plan_incremental", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_doc", "to": "guia_guia_practicas_01_seguridad_informatica_restriccion_etica", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_doc", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_2_fundamentos_estandares", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_doc", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_4_seguridad_web", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_doc", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_8_propuesta_integral", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_doc", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_9_presentacion_final", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_doc", "to": "readme_hoja_de_ruta_proyecto", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "readme_hoja_de_ruta_proyecto", "to": "entregas_readme_plan_incremental", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "readme_hoja_de_ruta_proyecto", "to": "agents_rules_graphify_rule", "label": "conceptually_related_to", "title": "conceptually_related_to [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}, {"from": "entregas_readme_insumo_documento", "to": "guia_guia_practicas_01_seguridad_informatica_formato_informe_uea", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_readme_insumo_documento", "to": "entregas_readme_plan_incremental", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_readme_insumo_evidencias", "to": "entregas_readme_plan_incremental", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_readme_insumo_guion_video", "to": "entregas_readme_plan_incremental", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "entregas_readme_insumo_presentacion", "to": "entregas_readme_plan_incremental", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_9_presentacion_final", "to": "guia_guia_practicas_01_seguridad_informatica_formato_informe_uea", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_iso_27001_27002", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_2_fundamentos_estandares", "label": "cites", "title": "cites [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_iso_27001_27002", "to": "guia_guia_practicas_01_seguridad_informatica_marco_nist", "label": "semantically_similar_to", "title": "semantically_similar_to [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_marco_nist", "to": "guia_guia_practicas_01_seguridad_informatica_seccion_2_fundamentos_estandares", "label": "cites", "title": "cites [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_2_fundamentos_estandares", "to": "guia_guia_practicas_01_seguridad_informatica_triada_cid", "label": "conceptually_related_to", "title": "conceptually_related_to [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_8_propuesta_integral", "to": "guia_guia_practicas_01_seguridad_informatica_triada_cid", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_4_seguridad_web", "to": "readme_burp_suite_community", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_4_seguridad_web", "to": "readme_dvwa", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_4_seguridad_web", "to": "readme_owasp_juice_shop", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "guia_guia_practicas_01_seguridad_informatica_seccion_4_seguridad_web", "to": "readme_owasp_zap", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "readme_burp_suite_community", "to": "readme_owasp_zap", "label": "semantically_similar_to", "title": "semantically_similar_to [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}, {"from": "readme_dvwa", "to": "readme_owasp_juice_shop", "label": "semantically_similar_to", "title": "semantically_similar_to [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}];
+const LEGEND = [{"cid": 0, "color": "#4E79A7", "label": "Seguridad Web y Bases de Datos", "count": 10}, {"cid": 1, "color": "#F28E2B", "label": "Redes LAN/Wi-Fi y Monitoreo", "count": 10}, {"cid": 2, "color": "#E15759", "label": "Entorno Organizacional y Riesgos", "count": 8}, {"cid": 3, "color": "#76B7B2", "label": "Gu\u00eda UEA y Memoria Graphify", "count": 7}, {"cid": 4, "color": "#59A14F", "label": "Metodolog\u00eda y Entregables UEA", "count": 7}, {"cid": 5, "color": "#EDC948", "label": "Est\u00e1ndares ISO/NIST y Propuesta Integral", "count": 5}, {"cid": 6, "color": "#B07AA1", "label": "Laboratorios y Auditor\u00eda Web OWASP", "count": 5}];
+
+// HTML-escape helper — prevents XSS when injecting graph data into innerHTML
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Build vis datasets
+const nodesDS = new vis.DataSet(RAW_NODES.map((n, i) => ({
+  id: n.id, label: n.label, color: n.color, size: n.size,
+  font: n.font, title: n.title,
+  // Fermat/golden-angle spiral seed positions (#3699): spreading nodes out
+  // before physics runs keeps avoidOverlap from computing near-zero-distance
+  // repulsion that blows the BarnesHut recursion into a stack overflow on large
+  // graphs. `i` is the map index — physics still settles small graphs identically.
+  x: 30 * Math.sqrt(i) * Math.cos(i * 2.4),
+  y: 30 * Math.sqrt(i) * Math.sin(i * 2.4),
+  _community: n.community, _community_name: n.community_name,
+  _source_file: n.source_file, _file_type: n.file_type, _degree: n.degree,
+})));
+
+const edgesDS = new vis.DataSet(RAW_EDGES.map((e, i) => ({
+  id: i, from: e.from, to: e.to,
+  label: '',
+  title: e.title,
+  dashes: e.dashes,
+  width: e.width,
+  color: e.color,
+  arrows: { to: { enabled: true, scaleFactor: 0.5 } },
+})));
+
+const container = document.getElementById('graph');
+const network = new vis.Network(container, { nodes: nodesDS, edges: edgesDS }, {
+  physics: {
+    enabled: true,
+    solver: 'forceAtlas2Based',
+    forceAtlas2Based: {
+      gravitationalConstant: -60,
+      centralGravity: 0.005,
+      springLength: 120,
+      springConstant: 0.08,
+      damping: 0.4,
+      avoidOverlap: 0.8,
+    },
+    stabilization: { iterations: 200, fit: true },
+  },
+  interaction: {
+    hover: true,
+    tooltipDelay: 100,
+    hideEdgesOnDrag: true,
+    navigationButtons: false,
+    keyboard: false,
+  },
+  nodes: { shape: 'dot', borderWidth: 1.5 },
+  edges: { smooth: { type: 'continuous', roundness: 0.2 }, selectionWidth: 3 },
+});
+
+network.once('stabilizationIterationsDone', () => {
+  network.setOptions({ physics: { enabled: false } });
+});
+
+function showInfo(nodeId) {
+  const n = nodesDS.get(nodeId);
+  if (!n) return;
+  const neighborIds = network.getConnectedNodes(nodeId);
+  const neighborItems = neighborIds.map(nid => {
+    const nb = nodesDS.get(nid);
+    const color = nb ? nb.color.background : '#555';
+    return `<span class="neighbor-link" style="border-left-color:${esc(color)}" data-nid="${esc(nid)}">${esc(nb ? nb.label : nid)}</span>`;
+  }).join('');
+  document.getElementById('info-content').innerHTML = `
+    <div class="field"><b>${esc(n.label)}</b></div>
+    <div class="field">Type: ${esc(n._file_type || 'unknown')}</div>
+    <div class="field">Community: ${esc(n._community_name)}</div>
+    <div class="field">Source: ${esc(n._source_file || '-')}</div>
+    <div class="field">Degree: ${n._degree}</div>
+    ${neighborIds.length ? `<div class="field" style="margin-top:8px;color:#aaa;font-size:11px">Neighbors (${neighborIds.length})</div><div id="neighbors-list">${neighborItems}</div>` : ''}
+  `;
+}
+
+function focusNode(nodeId) {
+  network.focus(nodeId, { scale: 1.4, animation: true });
+  network.selectNodes([nodeId]);
+  showInfo(nodeId);
+}
+
+// Neighbor links use a data attribute + one delegated listener rather than an
+// inline onclick. A node id/label sourced from a document or a scraped URL
+// (graphify add) can contain a double-quote; dropping the stringified id
+// unescaped into a quoted onclick both broke every link and allowed a hostile
+// source to inject an event handler into the local report (stored XSS, #1838).
+// esc() on data-nid keeps the value inside the attribute; the listener reads it
+// back verbatim. Bound to document so it survives the innerHTML rebuild that
+// recreates #neighbors-list on each showInfo().
+document.addEventListener('click', e => {
+  const el = e.target.closest('.neighbor-link');
+  if (el && el.dataset.nid !== undefined) focusNode(el.dataset.nid);
+});
+
+// Track hovered node — hover detection is more reliable than click params
+let hoveredNodeId = null;
+network.on('hoverNode', params => {
+  hoveredNodeId = params.node;
+  container.style.cursor = 'pointer';
+});
+network.on('blurNode', () => {
+  hoveredNodeId = null;
+  container.style.cursor = 'default';
+});
+container.addEventListener('click', () => {
+  if (hoveredNodeId !== null) {
+    showInfo(hoveredNodeId);
+    network.selectNodes([hoveredNodeId]);
+  }
+});
+network.on('click', params => {
+  if (params.nodes.length > 0) {
+    showInfo(params.nodes[0]);
+  } else if (hoveredNodeId === null) {
+    document.getElementById('info-content').innerHTML = '<span class="empty">Click a node to inspect it</span>';
+  }
+});
+
+const searchInput = document.getElementById('search');
+const searchResults = document.getElementById('search-results');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase().trim();
+  searchResults.innerHTML = '';
+  if (!q) { searchResults.style.display = 'none'; return; }
+  const matches = RAW_NODES.filter(n => n.label.toLowerCase().includes(q)).slice(0, 20);
+  if (!matches.length) { searchResults.style.display = 'none'; return; }
+  searchResults.style.display = 'block';
+  matches.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'search-item';
+    el.textContent = n.label;
+    el.style.borderLeft = `3px solid ${n.color.background}`;
+    el.style.paddingLeft = '8px';
+    el.onclick = () => {
+      network.focus(n.id, { scale: 1.5, animation: true });
+      network.selectNodes([n.id]);
+      showInfo(n.id);
+      searchResults.style.display = 'none';
+      searchInput.value = '';
+    };
+    searchResults.appendChild(el);
+  });
+});
+document.addEventListener('click', e => {
+  if (!searchResults.contains(e.target) && e.target !== searchInput)
+    searchResults.style.display = 'none';
+});
+
+const hiddenCommunities = new Set();
+
+const selectAllCb = document.getElementById('select-all-cb');
+
+function updateSelectAllState() {
+  const total = LEGEND.length;
+  const hidden = hiddenCommunities.size;
+  selectAllCb.checked = hidden === 0;
+  selectAllCb.indeterminate = hidden > 0 && hidden < total;
+}
+
+function toggleAllCommunities(hide) {
+  document.querySelectorAll('.legend-item').forEach(item => {
+    hide ? item.classList.add('dimmed') : item.classList.remove('dimmed');
+  });
+  document.querySelectorAll('.legend-cb').forEach(cb => {
+    cb.checked = !hide;
+  });
+  LEGEND.forEach(c => {
+    if (hide) hiddenCommunities.add(c.cid); else hiddenCommunities.delete(c.cid);
+  });
+  const updates = RAW_NODES.map(n => ({ id: n.id, hidden: hide }));
+  nodesDS.update(updates);
+  updateSelectAllState();
+}
+
+const legendEl = document.getElementById('legend');
+LEGEND.forEach(c => {
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.className = 'legend-cb';
+  cb.checked = true;
+  cb.addEventListener('change', (e) => {
+    e.stopPropagation();
+    if (cb.checked) {
+      hiddenCommunities.delete(c.cid);
+      item.classList.remove('dimmed');
+    } else {
+      hiddenCommunities.add(c.cid);
+      item.classList.add('dimmed');
+    }
+    const updates = RAW_NODES
+      .filter(n => n.community === c.cid)
+      .map(n => ({ id: n.id, hidden: !cb.checked }));
+    nodesDS.update(updates);
+    updateSelectAllState();
+  });
+  item.innerHTML = `<div class="legend-dot" style="background:${c.color}"></div>
+    <span class="legend-label">${c.label}</span>
+    <span class="legend-count">${c.count}</span>`;
+  item.prepend(cb);
+  item.onclick = (e) => {
+    if (e.target === cb) return;
+    cb.checked = !cb.checked;
+    cb.dispatchEvent(new Event('change'));
+  };
+  legendEl.appendChild(item);
+});
+</script>
+<script>
+// Render hyperedges as shaded regions
+const hyperedges = [{"id": "capas_defensa_propuesta_integral_seguridad", "label": "Capas T\u00e9cnicas de Defensa en Profundidad para la Propuesta Integral", "nodes": ["guia_guia_practicas_01_seguridad_informatica_seccion_3_gestion_riesgos", "guia_guia_practicas_01_seguridad_informatica_seccion_4_seguridad_web", "guia_guia_practicas_01_seguridad_informatica_seccion_5_seguridad_bd", "guia_guia_practicas_01_seguridad_informatica_seccion_6_redes_lan_wifi", "guia_guia_practicas_01_seguridad_informatica_seccion_7_analisis_trafico", "guia_guia_practicas_01_seguridad_informatica_seccion_8_propuesta_integral"], "relation": "implement", "confidence": "EXTRACTED", "confidence_score": 1.0, "source_file": "guia/Guia_Practicas_01_Seguridad_Informatica.pdf"}, {"id": "flujo_acumulativo_cuatro_entregas", "label": "Flujo Acumulativo de las 4 Entregas Parciales", "nodes": ["entregas_entrega_01_fundamentos_y_riesgos_readme_entrega_01", "entregas_entrega_02_seguridad_web_readme_entrega_02", "entregas_entrega_03_seguridad_bases_datos_readme_entrega_03", "entregas_entrega_04_redes_y_propuesta_final_readme_entrega_04"], "relation": "form", "confidence": "EXTRACTED", "confidence_score": 1.0, "source_file": "entregas/README.md"}, {"id": "insumos_estandarizados_por_entrega", "label": "Cuatro Componentes Estandarizados por Entrega Parcial", "nodes": ["entregas_readme_insumo_documento", "entregas_readme_insumo_presentacion", "entregas_readme_insumo_guion_video", "entregas_readme_insumo_evidencias"], "relation": "participate_in", "confidence": "EXTRACTED", "confidence_score": 1.0, "source_file": "entregas/README.md"}];
+// afterDrawing passes ctx already transformed to network coordinate space.
+// Draw node positions raw — no manual pan/zoom/DPR math needed.
+
+// Andrew's monotone chain. Returns the hull in counter-clockwise order, which
+// is what the perimeter must be traced in. Collinear and duplicate points
+// collapse to the extremes, so degenerate member sets render as a segment
+// rather than a zero-area crossed path.
+function convexHull(pts) {
+    const p = pts.slice().sort((a, b) => (a.x - b.x) || (a.y - b.y));
+    if (p.length < 3) return p;
+    const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const build = seq => {
+        const out = [];
+        for (const q of seq) {
+            while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop();
+            out.push(q);
+        }
+        out.pop();
+        return out;
+    };
+    const hull = build(p).concat(build(p.slice().reverse()));
+    return hull.length >= 3 ? hull : p;
+}
+network.on('afterDrawing', function(ctx) {
+    hyperedges.forEach(h => {
+        const positions = h.nodes
+            .map(nid => network.getPositions([nid])[nid])
+            .filter(p => p !== undefined);
+        if (positions.length < 2) return;
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = '#6366f1';
+        ctx.strokeStyle = '#6366f1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        // Centroid and expanded hull in network coordinates.
+        // The perimeter must follow hull order, not h.nodes order: tracing the
+        // raw member order self-intersects whenever the layout does not happen
+        // to place members in angular order, filling as crossed wedges.
+        const cx = positions.reduce((s, p) => s + p.x, 0) / positions.length;
+        const cy = positions.reduce((s, p) => s + p.y, 0) / positions.length;
+        const hull = convexHull(positions);
+        const expanded = hull.map(p => ({
+            x: cx + (p.x - cx) * 1.15,
+            y: cy + (p.y - cy) * 1.15
+        }));
+        ctx.moveTo(expanded[0].x, expanded[0].y);
+        expanded.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 0.4;
+        ctx.stroke();
+        // Label
+        ctx.globalAlpha = 0.8;
+        ctx.fillStyle = '#4f46e5';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(h.label, cx, cy - 5);
+        ctx.restore();
+    });
+});
+</script>
+</body>
+</html>

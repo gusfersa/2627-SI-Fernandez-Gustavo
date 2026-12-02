@@ -19,6 +19,7 @@
 | **Duración** | 32 horas (desarrollo de la semana 1 a la 15; entrega en la semana 16) |
 | **Modalidad** | Individual o grupal (máximo 3 personas) |
 | **Documento base** | [Guia_Practicas_01_Seguridad_Informatica.pdf](guia/Guia_Practicas_01_Seguridad_Informatica.pdf) |
+| **Guía de configuración base** | [INSTRUCCIONES_BASE_ESTUDIANTES.md](guia/INSTRUCCIONES_BASE_ESTUDIANTES.md) |
 
 ---
 
@@ -136,7 +137,8 @@ El proyecto se organiza de forma **incremental en 4 entregas** dentro de [`entre
 2627-SI-Fernandez-Gustavo/
 ├── README.md                                           # Análisis de la guía y hoja de ruta general
 ├── guia/
-│   └── Guia_Practicas_01_Seguridad_Informatica.pdf     # Guía oficial UEA (Componente Práctico-Experimental)
+│   ├── Guia_Practicas_01_Seguridad_Informatica.pdf     # Guía oficial UEA (Componente Práctico-Experimental)
+│   └── INSTRUCCIONES_BASE_ESTUDIANTES.md               # Instructivo paso a paso para replicar esta base
 └── entregas/
     ├── README.md                                       # Metodología incremental de las 4 entregas
     ├── entrega-01-fundamentos-y-riesgos/               # Secciones 1, 2 y 3
