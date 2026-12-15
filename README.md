@@ -1,7 +1,8 @@
 # Seguridad Informática — Guía de Prácticas #01
 
-> **Estado actual del proyecto:** 📋 **Fase de análisis y planificación** (sin ejecución iniciada).
-> **Próximo paso pendiente:** Definir la organización (real o ficticia) sobre la cual se desarrollará el caso de estudio integral.
+> **Estado actual del proyecto:** ✅ **Entrega 01 completada** (`Secciones 1, 2 y 3`) · ⏭️ *Siguiente etapa: Entrega 02 (Seguridad Web)*.
+> **Organización caso de estudio:** **GAD Municipal del Cantón Mera** (Provincia de Pastaza, Ecuador — Portal: `https://municipiomera.gob.ec/` | LOTAIP DPE Entidad `#969`, corte **Octubre 2026**).
+> **Acceso rápido Entrega 01:** [Informe UEA](entregas/entrega-01-fundamentos-y-riesgos/documento/INFORME_AVANCE_01_UEA.md) · [Diapositivas](entregas/entrega-01-fundamentos-y-riesgos/presentacion/DIAPOSITIVAS_AVANCE_01.md) · [Guion de Video](entregas/entrega-01-fundamentos-y-riesgos/guion-video/GUION_EXPOSICION_AVANCE_01.md) · [Evidencias](entregas/entrega-01-fundamentos-y-riesgos/README.md)
 
 ---
 
@@ -41,24 +42,24 @@ Todo análisis técnico, escaneo, captura de tráfico o prueba de seguridad debe
 
 La guía estructura el proyecto en **9 bloques progresivos** donde la elección de la organización en el punto 1 condiciona todas las demás fases:
 
-### Fase 1: Caracterización del Entorno y Activos (`Sección 1`)
-- [ ] **1.1 Selección de la organización:** Ficticia o realista (institución educativa, empresa comercial, entidad pública, clínica, cooperativa, oficina administrativa, campus académico o PYME tecnológica).
-- [ ] **1.2 Contexto general:** Nombre, actividad principal, número aproximado de usuarios, áreas/departamentos, servicios tecnológicos, sistemas principales, conectividad interna/externa y necesidades de protección.
-- [ ] **1.3 Inventario de activos:** Equipos, servidores, bases de datos, aplicaciones web, sistemas de autenticación, información sensible, redes LAN/Wi-Fi, dispositivos móviles y nube (si aplica).
-- [ ] **1.4 Clasificación de activos:** Valoración de importancia según **Confidencialidad, Integridad y Disponibilidad (CID)**.
-- [ ] **1.5 Diagrama general inicial:** Arquitectura tecnológica base (usuarios, áreas, LAN, Wi-Fi, servidores, BD, app web, salida a internet y controles existentes/propuestos).
+### Fase 1: Caracterización del Entorno y Activos (`Sección 1`) — ✅ *Completada en Entrega 01*
+- [x] **1.1 Selección de la organización:** Ficticia o realista (institución educativa, empresa comercial, entidad pública, clínica, cooperativa, oficina administrativa, campus académico o PYME tecnológica).
+- [x] **1.2 Contexto general:** Nombre, actividad principal, número aproximado de usuarios, áreas/departamentos, servicios tecnológicos, sistemas principales, conectividad interna/externa y necesidades de protección.
+- [x] **1.3 Inventario de activos:** Equipos, servidores, bases de datos, aplicaciones web, sistemas de autenticación, información sensible, redes LAN/Wi-Fi, dispositivos móviles y nube (si aplica).
+- [x] **1.4 Clasificación de activos:** Valoración de importancia según **Confidencialidad, Integridad y Disponibilidad (CID)**.
+- [x] **1.5 Diagrama general inicial:** Arquitectura tecnológica base (usuarios, áreas, LAN, Wi-Fi, servidores, BD, app web, salida a internet y controles existentes/propuestos).
 
-### Fase 2: Fundamentos, Modelos y Estándares (`Sección 2`)
-- [ ] **2.1 Conceptos aplicados al caso:** Confidencialidad, integridad, disponibilidad, autenticación, autorización, trazabilidad, no repudio y continuidad de servicios.
-- [ ] **2.2 Alineación con estándares:** ISO/IEC 27001, ISO/IEC 27002, Marco NIST, gestión de riesgos y políticas internas.
-- [ ] **2.3 Controles físicos y lógicos:** Acceso físico, protección de equipos, respaldos, antivirus/EDR, parches, gestión de contraseñas, políticas de usuario, logs, segmentación de red y cifrado.
-- [ ] **2.4 Tabla relacional base:** `Activo` → `Amenaza` → `Vulnerabilidad` → `Impacto` → `Control recomendado`.
+### Fase 2: Fundamentos, Modelos y Estándares (`Sección 2`) — ✅ *Completada en Entrega 01*
+- [x] **2.1 Conceptos aplicados al caso:** Confidencialidad, integridad, disponibilidad, autenticación, autorización, trazabilidad, no repudio y continuidad de servicios.
+- [x] **2.2 Alineación con estándares:** ISO/IEC 27001, ISO/IEC 27002, Marco NIST, CIS Controls IG1, gestión de riesgos y normativa nacional (EGSI, LOPDP, LOTAIP).
+- [x] **2.3 Controles físicos y lógicos:** Acceso físico, protección de equipos, respaldos, antivirus/EDR, parches, gestión de contraseñas, políticas de usuario, logs, segmentación de red y cifrado.
+- [x] **2.4 Tabla relacional base:** `Activo` → `Amenaza` → `Vulnerabilidad` → `Impacto` → `Control recomendado`.
 
-### Fase 3: Gestión del Riesgo, Amenazas y Vulnerabilidades (`Sección 3`)
-- [ ] **3.1 Identificación de amenazas (internas y externas):** Malware, phishing, accesos no autorizados, pérdida de información, robo de credenciales, ingeniería social, errores humanos, malas configuraciones, ataques web/BD e interceptación Wi-Fi.
-- [ ] **3.2 Perfiles de atacantes:** Interno negligente, interno malintencionado, atacante externo, ciberdelincuente, bot automatizado, competidor desleal y actor oportunista.
-- [ ] **3.3 Matriz básica de riesgos:** Activo afectado, amenaza, vulnerabilidad, probabilidad, impacto, nivel de riesgo y medida de tratamiento.
-- [ ] **3.4 Priorización de riesgos:** Justificación de atención inmediata vs. controles preventivos, correctivos o de monitoreo.
+### Fase 3: Gestión del Riesgo, Amenazas y Vulnerabilidades (`Sección 3`) — ✅ *Completada en Entrega 01*
+- [x] **3.1 Identificación de amenazas (internas y externas):** Malware, phishing, accesos no autorizados, pérdida de información, robo de credenciales, ingeniería social, errores humanos, malas configuraciones, ataques web/BD e interceptación Wi-Fi.
+- [x] **3.2 Perfiles de atacantes:** Interno negligente, interno malintencionado, atacante externo, ciberdelincuente, bot automatizado, competidor desleal y actor oportunista.
+- [x] **3.3 Matriz básica de riesgos:** Activo afectado, amenaza, vulnerabilidad, probabilidad, impacto, nivel de riesgo y medida de tratamiento.
+- [x] **3.4 Priorización de riesgos:** Justificación de atención inmediata vs. controles preventivos, correctivos o de monitoreo.
 
 ### Fase 4: Seguridad para Sistemas Web (`Sección 4`)
 - [ ] **4.1 Escenario de aplicación web:** Definir el sistema de la organización (portal institucional, matrículas, tienda en línea, citas, intranet, panel admin, API, etc.).

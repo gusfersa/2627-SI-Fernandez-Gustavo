@@ -1,0 +1,22 @@
+# UNIVERSIDAD ESTATAL AMAZÓNICA (UEA)
+
+> God node · 9 connections · `entregas/entrega-01-fundamentos-y-riesgos/documento/INFORME_AVANCE_01_UEA.md`
+
+**Community:** [UNIVERSIDAD ESTATAL AMAZÓNICA (UEA)](UNIVERSIDAD_ESTATAL_AMAZÓNICA_UEA.md)
+
+## Connections by Relation
+
+### contains
+- INFORME_AVANCE_01_UEA.md `EXTRACTED`
+- 4. RESULTADOS `EXTRACTED`
+- CARRERA DE INGENIERÍA EN TELECOMUNICACIONES E INFORMÁTICA `EXTRACTED`
+- 2. OBJETIVOS DEL AVANCE #01 `EXTRACTED`
+- 3. DESARROLLO (ESCENARIOS Y PROCEDIMIENTO METODOLÓGICO) `EXTRACTED`
+- 1. INTRODUCCIÓN `EXTRACTED`
+- 5. CONCLUSIONES `EXTRACTED`
+- 6. BIBLIOGRAFÍA *(Norma APA 7ma. Edición)* `EXTRACTED`
+- 7. ANEXOS `EXTRACTED`
+
+---
+
+*Part of the graphify knowledge wiki. See [index](index.md) to navigate.*

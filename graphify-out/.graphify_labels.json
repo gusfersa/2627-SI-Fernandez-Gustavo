@@ -1,1 +1,21 @@
-{"0": "Seguridad Web y Bases de Datos", "1": "Redes LAN/Wi-Fi y Monitoreo", "2": "Entorno Organizacional y Riesgos", "3": "Guía UEA y Memoria Graphify", "4": "Metodología y Entregables UEA", "5": "Estándares ISO/NIST y Propuesta Integral", "6": "Laboratorios y Auditoría Web OWASP"}
+{
+  "0": "entrega-01-fundamentos-y-riesgos/README.md",
+  "1": "UNIVERSIDAD ESTATAL AMAZÓNICA (UEA)",
+  "2": "Guía Paso a Paso: Configuración Base del Proyecto de Seguridad Informática (UEA)",
+  "3": "3. Análisis de Actividades a Desarrollar (Hoja de Ruta)",
+  "4": "4.2 Análisis de Fundamentos, Modelos y Estándares de Seguridad (`Sección 2`)",
+  "5": "Guía de Prácticas #01: Seguridad Informática (UEA-L-UFPTI-015)",
+  "6": "Evidencia 04 — Tabla Relacional de Controles, Matriz de Riesgos y Priorización",
+  "7": "rules/graphify.md",
+  "8": "workflows/graphify.md",
+  "9": "Guion Cronometrado Lámina por Lámina",
+  "10": "2. Hallazgos Clave en Matrices LOTAIP — Octubre 2026 (`entidades/969`)",
+  "11": "Esquema Integral de Seguridad Informática",
+  "12": "Propuesta Consolidada de Trabajo — Entregable No. 1",
+  "13": "2. Alcance Técnico Incremental y Cierre",
+  "14": "Entrega 02 — Seguridad para Sistemas Web",
+  "15": "Evidencia 02 — Inventario y Clasificación de Activos de Información (CID)",
+  "16": "2. Checklist de Cumplimiento con la Guía UEA",
+  "17": "Entrega 03 — Seguridad en Bases de Datos",
+  "18": "Evidencia 03 — Diagrama General del Entorno Tecnológico Inicial"
+}
