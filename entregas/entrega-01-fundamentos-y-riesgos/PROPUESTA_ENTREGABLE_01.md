@@ -14,7 +14,7 @@ La revisión pública de **Octubre 2026** en el Portal Nacional de Transparencia
 
 ### 1.1 Hechos Reales Verificados en Fuentes Públicas (Octubre 2026)
 1. **Escala organizacional:** ~**205–215 servidores/trabajadores** (**80 funcionarios LOSEP** + **~125 trabajadores Código del Trabajo y proyectos CDI**), distribuidos en **40 unidades administrativas** y **4 entidades adscritas**, atendiendo a las parroquias **Mera, Shell y Madre Tierra**.
-2. **Capacidad humana de TI mínima:** Toda la **Unidad de TICs** (subordinada a la Dirección Administrativa) cuenta con **1 único servidor en nómina** (*Técnico de TICs*, escala `SPMA4`, USD 733/mes). No existe CISO ni personal dedicado a seguridad informática.
+2. **Capacidad humana de TI mínima:** Toda la **Unidad de TICs** (subordinada a la Dirección Administrativa) cuenta con **1 único servidor en nómina** (*Técnico de TICs*). No existe CISO ni personal dedicado a seguridad informática.
 3. **Baja inversión tecnológica:** En octubre de 2026 las compras TI se limitan a renovación puntual de PCs Todo-en-Uno, impresoras y tóners (USD 8,588.44 en total por Catálogo SERCOP), sin partidas visibles para ciberseguridad, licenciamiento especializado o respaldos en nube.
 4. **Cero recaudación o trámites en línea:** Los **25 trámites municipales (1,101 atenciones en octubre 2026)** —liderados por *Certificados de no adeudar (493)*, *Patentes (141)* y *Catastros (81)*— declaran `"INFORMACION NO DISPONIBLE"` en servicio por internet, obligando al ciudadano a desplazarse físicamente a ventanilla.
 5. **Brechas públicas evidentes de gobernanza digital:**

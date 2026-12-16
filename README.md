@@ -1,8 +1,9 @@
 # Seguridad Informática — Guía de Prácticas #01
 
-> **Estado actual del proyecto:** ✅ **Entrega 01 completada** (`Secciones 1, 2 y 3`) · ⏭️ *Siguiente etapa: Entrega 02 (Seguridad Web)*.
-> **Organización caso de estudio:** **GAD Municipal del Cantón Mera** (Provincia de Pastaza, Ecuador — Portal: `https://municipiomera.gob.ec/` | LOTAIP DPE Entidad `#969`, corte **Octubre 2026**).
-> **Acceso rápido Entrega 01:** [Informe UEA](entregas/entrega-01-fundamentos-y-riesgos/documento/INFORME_AVANCE_01_UEA.md) · [Diapositivas](entregas/entrega-01-fundamentos-y-riesgos/presentacion/DIAPOSITIVAS_AVANCE_01.md) · [Guion de Video](entregas/entrega-01-fundamentos-y-riesgos/guion-video/GUION_EXPOSICION_AVANCE_01.md) · [Evidencias](entregas/entrega-01-fundamentos-y-riesgos/README.md)
+> **Estado actual del proyecto:** ✅ **Entrega 01 ajustada a la consigna del EVA** (`Secciones 1, 2 y 3`) · ⏳ pendiente pegar el enlace del video y entregar el **20/12/2026 a las 23:59** · ⏭️ *Siguiente etapa: Entrega 02 (Seguridad Web)*.
+> **Organización caso de estudio:** **GAD Municipal del Cantón Mera** (Pastaza, Ecuador). Datos 🟢 públicos (LOTAIP, corte **octubre 2026**) y datos internos 🟣 **generados** (ficticios verosímiles), siempre etiquetados.
+> **Acceso rápido Entrega 01:** [README y rúbrica](entregas/entrega-01-fundamentos-y-riesgos/README.md) · [Informe UEA](entregas/entrega-01-fundamentos-y-riesgos/documento/INFORME_AVANCE_01_UEA.pdf) · [Diapositivas](entregas/entrega-01-fundamentos-y-riesgos/presentacion/DIAPOSITIVAS_AVANCE_01.pdf) · [Guion de video](entregas/entrega-01-fundamentos-y-riesgos/guion-video/GUION_EXPOSICION_AVANCE_01.md) · [Evidencias](entregas/entrega-01-fundamentos-y-riesgos/evidencias/)
+> **Guías para estudiantes:** [1. Configuración base](guia/INSTRUCCIONES_BASE_ESTUDIANTES.md) · [2. Cómo preparar la Entrega 01 con Markdown](guia/INSTRUCCIONES_ENTREGA_01_ESTUDIANTES.md)
 
 ---
 
@@ -21,6 +22,7 @@
 | **Modalidad** | Individual o grupal (máximo 3 personas) |
 | **Documento base** | [Guia_Practicas_01_Seguridad_Informatica.pdf](guia/Guia_Practicas_01_Seguridad_Informatica.pdf) |
 | **Guía de configuración base** | [INSTRUCCIONES_BASE_ESTUDIANTES.md](guia/INSTRUCCIONES_BASE_ESTUDIANTES.md) |
+| **Guía de la Entrega 01** | [INSTRUCCIONES_ENTREGA_01_ESTUDIANTES.md](guia/INSTRUCCIONES_ENTREGA_01_ESTUDIANTES.md) |
 
 ---
 
@@ -130,6 +132,19 @@ El proyecto se organiza de forma **incremental en 4 entregas** dentro de [`entre
 | **Entrega 03** | [entrega-03-seguridad-bases-datos](entregas/entrega-03-seguridad-bases-datos/README.md) | *Acumulado* + **5** | Control de acceso RBAC en SGBD, prevención SQLi, backup y hardening + Avance #03, slides y guion. |
 | **Entrega 04** | [entrega-04-redes-y-propuesta-final](entregas/entrega-04-redes-y-propuesta-final/README.md) | *Acumulado* + **6, 7, 8 y 9** | Red LAN/Wi-Fi, tráfico Wireshark/logs, propuesta integral, Informe Final UEA, slides y guion (10–15 min). |
 
+
+### Calendario y requisitos de entrega (consigna del EVA)
+
+| Concepto | Detalle |
+| :--- | :--- |
+| **Avances APE** | Semanas **4, 8 y 13**; entrega final en la semana **17** (la semana 9 es la prueba del Parcial I) |
+| **Entrega 01** | Cierre: **domingo 20 de diciembre de 2026, 23:59** (Ecuador continental) · 10 puntos (PII–APE) |
+| **Qué se entrega** | **Solo el enlace** de GitHub en el campo *Texto en línea* del EVA, de preferencia a la carpeta de la entrega. No se adjuntan archivos |
+| **Estructura obligatoria** | `documento/` (PDF o DOCX), `presentacion/`, `guion-video/`, `evidencias/` y `README.md` con índice y enlace al video |
+| **Video** | 5 a 7 minutos, en Teams/OneDrive con permiso de visualización para el docente (no hace falta subir el MP4 a GitHub) |
+| **Prohibido incluir** | Contraseñas, datos personales, información reservada o diagramas internos de una organización real |
+| **Rúbrica de la Entrega 01** | Activos y diagrama 2 · Estándares y controles 1 · Matriz y priorización 3 · Informe 1 · Diapositivas y guion 1 · Video 1 · Repositorio 1 |
+
 ---
 
 ## 6. Estructura del Repositorio
@@ -139,7 +154,8 @@ El proyecto se organiza de forma **incremental en 4 entregas** dentro de [`entre
 ├── README.md                                           # Análisis de la guía y hoja de ruta general
 ├── guia/
 │   ├── Guia_Practicas_01_Seguridad_Informatica.pdf     # Guía oficial UEA (Componente Práctico-Experimental)
-│   └── INSTRUCCIONES_BASE_ESTUDIANTES.md               # Instructivo paso a paso para replicar esta base
+│   ├── INSTRUCCIONES_BASE_ESTUDIANTES.md               # Guía 1: replicar esta base del proyecto
+│   └── INSTRUCCIONES_ENTREGA_01_ESTUDIANTES.md         # Guía 2: preparar y entregar la Entrega 01
 └── entregas/
     ├── README.md                                       # Metodología incremental de las 4 entregas
     ├── entrega-01-fundamentos-y-riesgos/               # Secciones 1, 2 y 3

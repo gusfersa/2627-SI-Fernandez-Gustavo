@@ -4,6 +4,15 @@
 > **Propósito:** Representar gráficamente la arquitectura tecnológica inicial del **GAD Municipal del Cantón Mera** combinando la infraestructura pública verificada (`municipiomera.gob.ec`, Quipux, DNS y plataformas estatales) con el escenario interno realista de un municipio pequeño (red LAN plana sin VLANs, Wi-Fi compartido, atención presencial en ventanilla y cuarto básico de servidores).
 > **Archivo editable para Draw.io incluido:** [diagrama_entorno_inicial_gad_mera.drawio](./diagrama_entorno_inicial_gad_mera.drawio)
 
+> **Leyenda de procedencia de los elementos del diagrama** *(ver [`05_registro_procedencia_datos.md`](./05_registro_procedencia_datos.md))*
+>
+> | Elemento del diagrama | Origen |
+> | :--- | :---: |
+> | Ciudadanía, portal WordPress + Cloudflare, sitio legacy, PDF en 404, subdominio sin DNS, portales del Estado, correos gratuitos compartidos, Quipux 2020, áreas orgánicas, 1 Técnico de TICs, trámites presenciales | 🟢 público |
+> | Router/NAT sin firewall UTM, switch y **red plana `192.168.1.0/24`**, Wi-Fi `WPA2-PSK` compartida, cuarto de servidores, servidores y BD locales, respaldo manual en USB, UPS básico | 🟣 **generado** |
+>
+> *Este diagrama es un **modelo académico**: la parte interna (🟣) es ficticia pero verosímil y **no representa la red real** del municipio.*
+
 ---
 
 ## 1. Diagrama General de Arquitectura Inicial (Renderizado Nativo Mermaid)
@@ -38,7 +47,7 @@ flowchart TB
         subgraph AREAS["🏢 ÁREAS MUNICIPALES Y USUARIOS INTERNOS (~80 LOSEP / Estaciones PC + Impresoras)"]
             FIN["💰 Dir. Financiera (Tesorería, Rentas, Contabilidad)<br/>Cajas de Recaudación Presencial (1,101 trámites/mes)<br/>Tokens Firma Electrónica (.p12)"]
             PLAN["🗺️ Dir. Planificación y Obras Públicas<br/>Avalúos y Catastros, Control Urbano,<br/>Agua Potable y Gestión Ambiental"]
-            ADM["⚙️ Dir. Administrativa, Alcaldía y Secretaría<br/>Talento Humano, Compras Públicas,<br/>👨‍💻 Unidad TICs (1 solo Técnico SPMA4)"]
+            ADM["⚙️ Dir. Administrativa, Alcaldía y Secretaría<br/>Talento Humano, Compras Públicas,<br/>👨‍💻 Unidad TICs (1 solo Técnico)"]
             REG["📜 Órganos Adscritos / Especializados<br/>Registro de la Propiedad (Usuarios SIM)<br/>Consejo Protección de Derechos (CPD) / CDI"]
         end
 

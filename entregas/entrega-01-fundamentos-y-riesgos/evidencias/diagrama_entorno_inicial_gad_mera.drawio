@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.0">
   <diagram id="gad-mera-inicial" name="Arquitectura Inicial GAD Mera">
-    <mxGraphModel dx="1422" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="950" math="0" shadow="0">
+    <mxGraphModel dx="1422" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1010" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -49,7 +49,7 @@
         <mxCell id="area_plan" value="Dir. Planificación y Obras Públicas&#xa;• Avalúos y Catastros&#xa;• Agua Potable y Ambiental&#xa;• Estaciones PC e Impresoras" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;" vertex="1" parent="zone_gad">
           <mxGeometry x="295" y="220" width="240" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="area_adm" value="Dir. Administrativa y Alcaldía&#xa;• Talento Humano / Compras&#xa;• Secretaría General&#xa;• Unidad TICs (1 Técnico SPMA4)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;" vertex="1" parent="zone_gad">
+        <mxCell id="area_adm" value="Dir. Administrativa y Alcaldía&#xa;• Talento Humano / Compras&#xa;• Secretaría General&#xa;• Unidad TICs (1 Técnico)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;" vertex="1" parent="zone_gad">
           <mxGeometry x="560" y="220" width="240" height="100" as="geometry" />
         </mxCell>
         <mxCell id="area_reg" value="Órganos Adscritos / Derechos&#xa;• Registro de la Propiedad (SIM)&#xa;• Consejo Protección Derechos&#xa;• Proyectos CDI / Desarrollo Local" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;" vertex="1" parent="zone_gad">
@@ -115,6 +115,10 @@
         </mxCell>
         <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#4338ca;strokeWidth=2;" edge="1" parent="zone_gad" source="switch" target="srv_room">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Leyenda de procedencia -->
+        <mxCell id="legend" value="LEYENDA DE PROCEDENCIA DE DATOS&#xa;🟢 Público verificado: portal, LOTAIP, Quipux 2020, correos gratuitos, DNS caído, áreas, 1 Técnico TICs.&#xa;🟣 GENERADO (ficticio verosímil): router/NAT sin UTM, red plana 192.168.1.0/24, Wi-Fi WPA2-PSK compartida, cuarto de servidores, BD locales, respaldo USB, UPS básico.&#xa;Modelo académico: la parte interna NO representa la red real de la institución." style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#f5f3ff;strokeColor=#7c3aed;fontSize=11;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="915" width="1320" height="70" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

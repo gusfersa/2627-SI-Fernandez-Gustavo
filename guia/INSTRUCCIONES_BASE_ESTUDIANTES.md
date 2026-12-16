@@ -138,7 +138,8 @@ Al finalizar el Paso 5, tu proyecto deberá verse así:
 ├── README.md                                       # Análisis completo de la guía y mapa general
 ├── guia/
 │   ├── Guia_Practicas_01_Seguridad_Informatica.pdf # Guía oficial UEA
-│   └── INSTRUCCIONES_BASE_ESTUDIANTES.md           # Este instructivo
+│   ├── INSTRUCCIONES_BASE_ESTUDIANTES.md           # Este instructivo
+│   └── INSTRUCCIONES_ENTREGA_01_ESTUDIANTES.md     # Guía 2: cómo preparar la Entrega 01
 ├── entregas/
 │   ├── README.md                                   # Explicación de la metodología incremental
 │   ├── entrega-01-fundamentos-y-riesgos/           # Secciones 1, 2 y 3
@@ -185,3 +186,5 @@ git push origin main
 ## 8. ¿Cuál es el Siguiente Paso?
 
 Con esta base lista, **cada estudiante o grupo (máximo 3 personas)** debe elegir **su propia organización real o ficticia** (clínica, cooperativa, empresa comercial, institución educativa, entidad pública, PYME tecnológica, etc.) para comenzar a trabajar la **Entrega 01 (`Secciones 1, 2 y 3`)** de manera personalizada.
+
+👉 **Continúa con la segunda guía:** [INSTRUCCIONES_ENTREGA_01_ESTUDIANTES.md](./INSTRUCCIONES_ENTREGA_01_ESTUDIANTES.md), que explica cómo preparar y entregar la Entrega 01 paso a paso usando Markdown y un agente de IA.

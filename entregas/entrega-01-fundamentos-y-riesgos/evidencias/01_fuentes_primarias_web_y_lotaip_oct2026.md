@@ -1,6 +1,8 @@
 # Evidencia 01 — Levantamiento Documental Público: Portal Web y LOTAIP (Octubre 2026)
 ## Gobierno Autónomo Descentralizado Municipal del Cantón Mera
 
+> **Etiquetado:** todo el contenido de este documento es 🟢 **público verificado** (ver [`05_registro_procedencia_datos.md`](./05_registro_procedencia_datos.md)). Se omiten datos personales individuales (nombres de autoridades y remuneraciones).
+>
 > **Método de recolección:** Revisión documental **100 % pasiva y de acceso público** sobre el Portal Nacional de Transparencia de la Defensoría del Pueblo (`https://transparencia.dpe.gob.ec/entidades/969#`, periodo **2026 → Octubre**) y el Portal Institucional (`https://municipiomera.gob.ec/`). No se ejecutó ningún escaneo, prueba intrusiva ni interacción con formularios autenticados.
 
 ---
@@ -14,7 +16,7 @@
 | **Ubicación matriz** | Avda. Francisco Salvador Moral y Velasco Ibarra, Mera, Pastaza, Ecuador |
 | **Jurisdicción parroquial** | Mera (cabecera cantonal), Shell y Madre Tierra |
 | **Teléfonos oficiales** | `(03) 2790-141` / `(03) 2790-135` / `(03) 279-5025` (Ext. 101) |
-| **Máxima autoridad** | Lic. Luis Gustavo Silva Vilcacundo — *Alcalde (2023–2027)* |
+| **Máxima autoridad** | Alcalde (periodo 2023–2027) — *se omite el nombre por no ser necesario para el análisis* |
 | **Estado LOTAIP 2026** | Enero a **Octubre 2026** aprobados y publicados (25 numerales de Transparencia Activa + Focalizada + Colaborativa + Art. 24 GAD) |
 
 ---
@@ -43,7 +45,7 @@ El dataset oficial registra **40 unidades/registros organizacionales** en 4 nive
   - **Régimen LOSEP (administrativos, técnicos, directivos):** **Exactamente 80 servidores públicos** (filas 1 a 80 del distributivo remunerativo).
   - **Régimen Código del Trabajo y Convenios Sociales:** **~125 trabajadores operativos y de proyectos** (jornaleros, choferes, maquinaria, agua potable, residuos sólidos, guardianía y educadoras CDI).
 - **Capacidad humana de TI (Hallazgo crítico):**
-  - Toda el área tecnológica recae en **1 único puesto técnico en nómina**: **`TECNICO DE TICS` / `TECNICO DE TECNOLOGIA DE LA INFORMACION Y COMUNICACION`** (escala `SPMA4`, remuneración mensual USD `733.00`), subordinado a la **Dirección Administrativa**.
+  - Toda el área tecnológica recae en **1 único puesto técnico en nómina**: **`TECNICO DE TICS` / `TECNICO DE TECNOLOGIA DE LA INFORMACION Y COMUNICACION`** (se omiten escala y remuneración individual por tratarse de datos personales de un único puesto), subordinado a la **Dirección Administrativa**.
   - **No existe Jefatura de TI, Oficial de Seguridad de la Información (CISO) ni personal dedicado a ciberseguridad**, confirmando la realidad de municipio pequeño donde una sola persona atiende soporte técnico, redes, impresoras, portales y sistemas.
 
 ### 2.3 Fragmentación Crítica de Correo Electrónico e Identidad Digital (`Numeral 2`, `3`, `14` y Ficha DPE)

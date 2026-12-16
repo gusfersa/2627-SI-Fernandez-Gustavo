@@ -55,7 +55,7 @@ style: |
   - Portal institucional `https://municipiomera.gob.ec/` y módulo `/sil/`.
 - **Principio ético y escenario de modelado:**
   - **Cero escaneo intrusivo** sobre infraestructura real del municipio.
-  - Componentes internos no públicos modelados bajo la **realidad estándar de municipios pequeños** con bajo presupuesto TI (*NIST CSF Tier 1 — Parcial/Reactivo*).
+  - Componentes internos no públicos: **datos generados** (ficticios verosímiles y etiquetados 🟣) bajo la **realidad estándar de municipios pequeños** con bajo presupuesto TI (*NIST CSF Tier 1 — Parcial/Reactivo*). Lo público se etiqueta 🟢.
 
 ---
 
@@ -64,7 +64,7 @@ style: |
 | Indicador Verificado | Dato Oficial Octubre 2026 | Implicación en Ciberseguridad |
 | :--- | :--- | :--- |
 | **Estructura y Personal** | **40 unidades** · **~210 personas** *(80 LOSEP + ~125 Código Trabajo/CDI)* | ~85 usuarios diarios de PC sin cultura formal ni capacitación en seguridad. |
-| **Capacidad Humana de TI** | **1 único Técnico de TICs** (`SPMA4`, USD 733/mes bajo Dir. Administrativa) | Sin CISO ni equipo de seguridad; una sola persona atiende todo el soporte municipal. |
+| **Capacidad Humana de TI** | **1 único Técnico de TICs** (bajo la Dirección Administrativa) | Sin CISO ni equipo de seguridad; una sola persona atiende todo el soporte municipal. |
 | **Trámites y Recaudación** | **25 trámites · 1,101 atenciones/mes** *(493 certificados de no adeudar)* | **0 % pagos o trámites en línea** (`"INFORMACION NO DISPONIBLE"`): operación crítica concentrada en ventanilla. |
 | **Inversión TI Reciente** | **USD 8,588.44** en PCs All-in-One, impresoras y tóners (SERCOP) | **USD 0.00** registrados en ciberseguridad, licencias de protección o respaldos cloud. |
 
